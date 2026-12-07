@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set secao = "autores" %}
+{% block titulo %}{{ autor.nome }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ autor.nome }}</h1>
+    <p class="sub">{{ autor.nacionalidade }}. {{ livros|length }} {{ 'livro' if livros|length == 1 else 'livros' }} no acervo.</p>
+</header>
+
+<section class="bloco">
+    <h2>Dados do autor</h2>
+    <dl class="ficha">
+        <dt>id_autor</dt><dd>{{ autor.id_autor }}</dd>
+        <dt>nome</dt><dd>{{ autor.nome }}</dd>
+        <dt>nacionalidade</dt><dd>{{ autor.nacionalidade }}</dd>
+    </dl>
+</section>
+
+<section class="bloco">
+    <h2>Livros do autor</h2>
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>id_livro</th><th>titulo</th><th class="num">ano</th><th>Editora</th>
+                    <th>Autores</th><th class="num">Disponíveis</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in livros %}
+                <tr>
+                    <td>{{ l.id_livro }}</td>
+                    <td class="quebra"><a href="{{ url_for('detalhe_livro', id_livro=l.id_livro) }}">{{ l.titulo }}</a></td>
+                    <td class="num">{{ l.ano }}</td>
+                    <td>{{ l.editora }}</td>
+                    <td class="quebra">{{ l.autores }}</td>
+                    <td class="num">{{ l.disponiveis }} de {{ l.exemplares }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<a class="voltar" href="{{ url_for('listar_autores') }}">Voltar para a lista de autores</a>
+{% endblock %}

@@ -1,0 +1,399 @@
+/* ==========================================================================
+   Biblioteca e empréstimos - style.css
+
+   Ideia visual: o balcão de uma biblioteca. Lateral em vinho, a cor de uma
+   lombada de livro, com dourado só nos detalhes (item ativo do menu e a marca
+   de "hoje"). Os títulos usam fonte com serifa, como em um catálogo.
+   O destaque da interface é a tela de prazos: cada empréstimo em aberto é uma
+   barra que vai do dia do empréstimo ao prazo de devolução, com uma linha
+   vertical em "hoje". O que passa do prazo aparece em vermelho.
+
+   Organização:
+   1. Variáveis (cores e fontes)   2. Base   3. Estrutura da página
+   4. Menu lateral                 5. Filtros e botões
+   6. Tabelas                      7. Componentes (etiquetas de estado)
+   8. Prazos de devolução          9. Fichas de detalhe
+   10. Responsivo e acessibilidade
+   ========================================================================== */
+
+/* 1. Variáveis ------------------------------------------------------------ */
+:root {
+    color-scheme: light dark;
+
+    --papel: #f4f3f5;
+    --superficie: #ffffff;
+    --realce: #f8f6f8;
+    --tinta: #231a20;
+    --suave: #62555d;
+    --linha: #ddd6da;
+
+    --lateral: #4a1d2c;
+    --lateral-ativo: #33121e;
+    --lateral-texto: #ecd9df;
+    --lateral-suave: #c3a0ab;
+
+    --acao: #6d2a42;
+    --acao-texto: #ffffff;
+    --link: #7a2540;
+    --dourado: #dcb96d;          /* detalhes sobre a lateral escura */
+    --hoje: #9a6700;             /* a marca de hoje, legível sobre fundo claro */
+
+    /* andamento dos empréstimos e situação dos exemplares */
+    --no-prazo: #23775c;
+    --atrasado: #b3322f;
+    --devolvido: #66707a;
+    --disponivel: #3b7d3f;
+    --emprestado: #2d67a1;
+    --manutencao: #a96d0f;
+    --perdido: #7b4e91;
+
+    /* trechos das barras de prazo */
+    --decorrido: #2d67a1;
+    --decorrido-claro: rgba(45, 103, 161, 0.5);
+
+    --raio: 4px;
+    --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fonte-titulo: "Sitka Heading", "Sitka Text", Charter, "Bitstream Charter", Cambria, Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --papel: #151116;
+        --superficie: #1e181f;
+        --realce: #251d27;
+        --tinta: #efe6ea;
+        --suave: #a99aa2;
+        --linha: #362c38;
+
+        --lateral: #2c1019;
+        --lateral-ativo: #1a0910;
+        --lateral-texto: #dcc3cb;
+        --lateral-suave: #aa8793;
+
+        --acao: #8e3a58;
+        --link: #e39ab4;
+        --hoje: #e6b455;
+
+        --no-prazo: #52c4a0;
+        --atrasado: #ef8479;
+        --devolvido: #98a3ae;
+        --disponivel: #7cc983;
+        --emprestado: #7eb2e8;
+        --manutencao: #e5b252;
+        --perdido: #c79ad9;
+
+        --decorrido: #7eb2e8;
+        --decorrido-claro: rgba(126, 178, 232, 0.5);
+    }
+}
+
+/* 2. Base ----------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fonte);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+h1, h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    line-height: 1.2;
+}
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.15rem; }
+
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--hoje); outline-offset: 2px; }
+
+/* 3. Estrutura da página -------------------------------------------------- */
+.app {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.principal {
+    max-width: 88rem;
+    padding: 2rem clamp(1rem, 2vw, 1.75rem) 3rem;
+}
+
+.cabecalho { margin-bottom: 1.25rem; }
+.sub { margin: 0.4rem 0 0; max-width: 64ch; color: var(--suave); }
+
+.bloco {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--linha);
+}
+.bloco h2 { margin-bottom: 0.75rem; }
+
+.voltar { display: inline-block; margin-top: 1.75rem; }
+.vazio { padding: 2rem 1rem; color: var(--suave); }
+
+/* 4. Menu lateral --------------------------------------------------------- */
+.lateral {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    height: 100vh;
+    padding: 1.5rem 1rem;
+    background: var(--lateral);
+    color: var(--lateral-texto);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #ffffff;
+    font-family: var(--fonte-titulo);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+}
+.marca-livros { flex: none; width: 2rem; color: var(--dourado); }
+
+.lateral nav { display: flex; flex-direction: column; gap: 0.15rem; }
+.lateral nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--raio);
+    color: var(--lateral-texto);
+    text-decoration: none;
+    transition: background-color 0.12s;
+}
+.lateral nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.lateral nav a.ativo {
+    background: var(--lateral-ativo);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 var(--dourado);
+}
+.lateral :focus-visible { outline-color: var(--dourado); }
+.contagem { color: var(--lateral-suave); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+/* 5. Filtros e botões ----------------------------------------------------- */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+.filtros label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--suave);
+    font-size: 0.82rem;
+}
+.filtros label.marcar {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+.filtros select,
+.filtros input[type="search"],
+.filtros input[type="text"] {
+    min-width: 11rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+    color: var(--tinta);
+    font: inherit;
+}
+.filtros input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: var(--acao); }
+.filtros button {
+    padding: 0.5rem 1.1rem;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--acao);
+    color: var(--acao-texto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.12s;
+}
+.filtros button:hover { filter: brightness(1.15); }
+.limpar { padding-bottom: 0.45rem; }
+
+/* 6. Tabelas -------------------------------------------------------------- */
+.tabela-rolavel {
+    overflow-x: auto;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+    padding: 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+td { font-size: 0.875rem; }
+th {
+    background: var(--realce);
+    color: var(--suave);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--realce); }
+
+th.num, td.num { text-align: right; }
+td.quebra { min-width: 9rem; white-space: normal; }
+.negativo { color: var(--atrasado); font-weight: 600; }
+
+.rodape-tabela { margin: 0.6rem 0 0; color: var(--suave); font-size: 0.85rem; }
+
+/* 7. Componentes ---------------------------------------------------------- */
+
+/* a cor vem do atributo data-estado (etiquetas, legenda e destaque) */
+[data-estado="no_prazo"]   { --cor: var(--no-prazo); }
+[data-estado="atrasado"]   { --cor: var(--atrasado); }
+[data-estado="devolvido"]  { --cor: var(--devolvido); }
+[data-estado="disponivel"] { --cor: var(--disponivel); }
+[data-estado="emprestado"] { --cor: var(--emprestado); }
+[data-estado="manutencao"] { --cor: var(--manutencao); }
+[data-estado="perdido"]    { --cor: var(--perdido); }
+
+.etiqueta { display: inline-flex; align-items: center; gap: 0.45rem; }
+.etiqueta::before {
+    content: "";
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 2px;
+    background: var(--cor, var(--suave));
+}
+
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0 0 0.75rem; color: var(--suave); font-size: 0.85rem; }
+.legenda a { color: inherit; text-decoration: none; }
+.legenda a:hover { text-decoration: underline; }
+.legenda strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
+
+/* 8. Prazos de devolução -------------------------------------------------- */
+.agenda {
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+}
+
+.agenda-eixo,
+.agenda-linha {
+    display: grid;
+    grid-template-columns: minmax(13rem, 21rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.55rem 1rem;
+}
+.agenda-eixo { padding-bottom: 0.4rem; }
+.agenda-linha { border-top: 1px solid var(--linha); }
+
+.agenda-quem { display: flex; flex-direction: column; min-width: 0; }
+.agenda-quem a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-quem span { overflow: hidden; color: var(--suave); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+
+/* acima das barras: a marca de hoje na primeira linha e as datas das segundas-feiras na segunda */
+.escala { position: relative; height: 2.2rem; color: var(--suave); font-size: 0.72rem; }
+.escala span { position: absolute; top: 1.1rem; padding-left: 3px; line-height: 1.1rem; }
+.escala .hoje { top: 0; padding: 0 4px 0 0; color: var(--hoje); font-weight: 700; transform: translateX(-100%); }
+
+/* uma barra: divisórias por semana, linha de hoje e os trechos do prazo */
+.trilho { position: relative; display: block; height: 1.6rem; color: inherit; }
+.trilho:hover { background: var(--realce); }
+.divisoria { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--linha); }
+.hoje-linha { position: absolute; top: -0.3rem; bottom: -0.3rem; z-index: 1; border-left: 2px solid var(--hoje); }
+
+.parte {
+    position: absolute;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    border-radius: 2px;
+}
+.decorrido { background: var(--decorrido); }
+.restante {
+    border: 1.5px solid var(--decorrido);
+    background: repeating-linear-gradient(135deg, transparent 0 3px, var(--decorrido-claro) 3px 4px);
+}
+.atraso { background: var(--atrasado); }
+
+/* amostras da legenda das barras */
+.amostra-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.amostra { display: inline-block; width: 1.4rem; height: 0.65rem; border-radius: 2px; }
+
+/* 9. Fichas de detalhe ---------------------------------------------------- */
+.fichas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 0 3rem;
+}
+
+.ficha {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+}
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; }
+
+.destaque {
+    margin: 0;
+    color: var(--cor, var(--tinta));
+    font-family: var(--fonte-titulo);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+/* 10. Responsivo e acessibilidade ----------------------------------------- */
+@media (max-width: 52rem) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+
+    .lateral {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+        height: auto;
+        padding: 0.75rem 1rem;
+        overflow-x: auto;
+    }
+    .lateral nav { flex-direction: row; }
+    .lateral nav a { gap: 0.5rem; white-space: nowrap; }
+    .marca { white-space: nowrap; }
+
+    .agenda-eixo,
+    .agenda-linha { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+    .agenda-eixo > :first-child { display: none; }
+    /* faixa estreita: mostra uma data sim, outra não (hoje fica sempre) */
+    .escala span:nth-child(even):not(.hoje) { display: none; }
+
+    h1 { font-size: 1.5rem; }
+    .destaque { font-size: 1.55rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

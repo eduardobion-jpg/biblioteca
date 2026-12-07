@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "emprestimos" %}
+{% block titulo %}Empréstimo {{ e.id_emprestimo }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Empréstimo {{ e.id_emprestimo }}</h1>
+    <p class="sub">{{ e.titulo }}, emprestado a {{ e.leitor }} em {{ e.data_emprestimo }}.</p>
+</header>
+
+<p class="destaque" data-estado="{{ e.andamento }}">
+    {% if e.andamento == 'atrasado' %}Atrasado há {{ e.dias_atraso|dias }}
+    {% elif e.andamento == 'no_prazo' %}No prazo, devolver até {{ e.data_prevista }}
+    {% else %}Devolvido em {{ e.data_devolucao }}{% endif %}
+</p>
+
+<div class="fichas">
+    <section class="bloco">
+        <h2>Empréstimo</h2>
+        <dl class="ficha">
+            <dt>id_emprestimo</dt><dd>{{ e.id_emprestimo }}</dd>
+            <dt>data_emprestimo</dt><dd>{{ e.data_emprestimo }}</dd>
+            <dt>data_prevista</dt><dd>{{ e.data_prevista }}</dd>
+            <dt>data_devolucao</dt><dd>{{ e.data_devolucao or '— (em aberto)' }}</dd>
+            <dt>Andamento</dt><dd>{{ m.estado(e.andamento) }}</dd>
+        </dl>
+    </section>
+
+    <section class="bloco">
+        <h2>Livro e exemplar</h2>
+        <dl class="ficha">
+            <dt>id_livro</dt><dd><a href="{{ url_for('detalhe_livro', id_livro=livro.id_livro) }}">{{ livro.id_livro }}</a></dd>
+            <dt>titulo</dt><dd>{{ livro.titulo }}</dd>
+            <dt>Autores</dt><dd>{{ livro.autores }}</dd>
+            <dt>id_exemplar</dt><dd>{{ e.id_exemplar }}</dd>
+            <dt>codigo_barras</dt><dd>{{ e.codigo_barras }}</dd>
+        </dl>
+    </section>
+
+    <section class="bloco">
+        <h2>Leitor</h2>
+        <dl class="ficha">
+            <dt>id_leitor</dt><dd><a href="{{ url_for('detalhe_leitor', id_leitor=leitor.id_leitor) }}">{{ leitor.id_leitor }}</a></dd>
+            <dt>nome</dt><dd>{{ leitor.nome }}</dd>
+            <dt>email</dt><dd>{{ leitor.email }}</dd>
+            <dt>data_cadastro</dt><dd>{{ leitor.data_cadastro }}</dd>
+        </dl>
+    </section>
+</div>
+
+<a class="voltar" href="{{ url_for('listar_emprestimos') }}">Voltar para a lista de empréstimos</a>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "exemplares" %}
+{% block titulo %}Exemplares{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Exemplares</h1>
+    <p class="sub">Tabela exemplares com todas as colunas. Cada exemplar é uma cópia física de um livro.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_exemplares') }}">
+    <label>Situação
+        <select name="situacao">
+            <option value="">Todas</option>
+            {% for s in situacoes %}
+            <option value="{{ s }}"{% if s == filtro.situacao %} selected{% endif %}>{{ s|rotulo }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Título ou código de barras
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.situacao or filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_exemplares') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if exemplares %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_exemplar</th>
+                <th title="Chave estrangeira para livros">id_livro</th>
+                <th>Título</th>
+                <th>codigo_barras</th>
+                <th>situacao</th>
+                <th>Empréstimo em aberto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for x in exemplares %}
+            <tr>
+                <td>{{ x.id_exemplar }}</td>
+                <td>{{ x.id_livro }}</td>
+                <td class="quebra"><a href="{{ url_for('detalhe_livro', id_livro=x.id_livro) }}">{{ x.titulo }}</a></td>
+                <td>{{ x.codigo_barras }}</td>
+                <td>{{ m.estado(x.situacao) }}</td>
+                <td>{% if x.id_emprestimo_aberto %}<a href="{{ url_for('detalhe_emprestimo', id_emprestimo=x.id_emprestimo_aberto) }}">{{ x.id_emprestimo_aberto }}</a>{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ exemplares|length }} de {{ total }} exemplares.</p>
+{% else %}
+<p class="vazio">Nenhum exemplar encontrado com esses filtros. <a href="{{ url_for('listar_exemplares') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set secao = "leitores" %}
+{% block titulo %}Leitores{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Leitores</h1>
+    <p class="sub">Tabela leitores com todas as colunas e o número de empréstimos de cada leitor.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_leitores') }}">
+    <label>Nome ou e-mail
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_leitores') }}">Limpar filtro</a>
+    {% endif %}
+</form>
+
+{% if leitores %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_leitor</th>
+                <th>nome</th>
+                <th>email</th>
+                <th>data_cadastro</th>
+                <th class="num">Empréstimos</th>
+                <th class="num">Em aberto</th>
+                <th class="num">Atrasados</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in leitores %}
+            <tr>
+                <td>{{ r.id_leitor }}</td>
+                <td><a href="{{ url_for('detalhe_leitor', id_leitor=r.id_leitor) }}">{{ r.nome }}</a></td>
+                <td>{{ r.email }}</td>
+                <td>{{ r.data_cadastro }}</td>
+                <td class="num">{{ r.emprestimos }}</td>
+                <td class="num">{{ r.em_aberto }}</td>
+                <td class="num{% if r.atrasados %} negativo{% endif %}">{{ r.atrasados }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ leitores|length }} de {{ total }} leitores.</p>
+{% else %}
+<p class="vazio">Nenhum leitor encontrado com esse filtro. <a href="{{ url_for('listar_leitores') }}">Limpar filtro</a></p>
+{% endif %}
+{% endblock %}

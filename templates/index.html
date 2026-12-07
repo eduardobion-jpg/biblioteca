@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "index" %}
+{% block titulo %}Prazos de devolução{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Prazos de devolução</h1>
+    <p class="sub">
+        {% if prazos %}
+        {{ prazos|length }} empréstimos em aberto em {{ hoje|data_br }}.
+        Cada barra vai do dia do empréstimo ao prazo de devolução.
+        {% else %}
+        Nenhum empréstimo em aberto em {{ hoje|data_br }}.
+        {% endif %}
+    </p>
+</header>
+
+{% if prazos %}
+{{ m.legenda_andamento(contagem, ['no_prazo', 'atrasado']) }}
+{{ m.legenda_barra() }}
+
+<div class="agenda">
+    <div class="agenda-eixo">
+        <span></span>
+        {{ m.escala(eixo) }}
+    </div>
+    {% for e in prazos %}
+    <div class="agenda-linha">
+        <span class="agenda-quem">
+            <a href="{{ url_for('detalhe_emprestimo', id_emprestimo=e.id_emprestimo) }}"><strong>{{ e.titulo }}</strong></a>
+            <span>{{ e.leitor }},
+                {% if e.dias_atraso %}{{ e.dias_atraso|dias }} de atraso{% else %}devolver até {{ e.data_prevista }}{% endif %}
+            </span>
+        </span>
+        {{ m.trilho(e, eixo) }}
+    </div>
+    {% endfor %}
+</div>
+
+<section class="bloco">
+    <h2>Empréstimos em aberto</h2>
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>id_emprestimo</th><th>Título</th><th>Leitor</th><th>data_emprestimo</th>
+                    <th>data_prevista</th><th>Andamento</th><th class="num">Dias de atraso</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in prazos %}
+                <tr>
+                    <td><a href="{{ url_for('detalhe_emprestimo', id_emprestimo=e.id_emprestimo) }}">{{ e.id_emprestimo }}</a></td>
+                    <td class="quebra"><a href="{{ url_for('detalhe_livro', id_livro=e.id_livro) }}">{{ e.titulo }}</a></td>
+                    <td><a href="{{ url_for('detalhe_leitor', id_leitor=e.id_leitor) }}">{{ e.leitor }}</a></td>
+                    <td>{{ e.data_emprestimo }}</td>
+                    <td>{{ e.data_prevista }}</td>
+                    <td>{{ m.estado(e.andamento) }}</td>
+                    <td class="num">{{ e.dias_atraso or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="bloco">
+    <h2>Tabelas do banco</h2>
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr><th>Tabela</th><th>Colunas</th><th class="num">Registros</th></tr>
+            </thead>
+            <tbody>
+                {% for t in resumo %}
+                <tr>
+                    <td>{% if t.endpoint %}<a href="{{ url_for(t.endpoint) }}">{{ t.tabela }}</a>{% else %}{{ t.tabela }}{% endif %}</td>
+                    <td class="quebra">{{ t.colunas|join(", ") }}</td>
+                    <td class="num">{{ t.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

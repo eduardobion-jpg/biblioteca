@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set secao = "editoras" %}
+{% block titulo %}Editoras{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Editoras</h1>
+    <p class="sub">Tabela editoras com todas as colunas. Abra uma editora para ver os livros dela no catálogo.</p>
+</header>
+
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_editora</th>
+                <th>nome</th>
+                <th class="num">Livros</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in editoras %}
+            <tr>
+                <td>{{ e.id_editora }}</td>
+                <td><a href="{{ url_for('listar_livros', editora=e.id_editora) }}">{{ e.nome }}</a></td>
+                <td class="num">{{ e.livros }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">{{ editoras|length }} editoras.</p>
+{% endblock %}

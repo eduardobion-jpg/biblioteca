@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set secao = "livros" %}
+{% block titulo %}Livros{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Livros</h1>
+    <p class="sub">Catálogo: tabela livros com todas as colunas, o nome da editora, os autores e a disponibilidade dos exemplares.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_livros') }}">
+    <label>Editora
+        <select name="editora">
+            <option value="0">Todas</option>
+            {% for e in editoras %}
+            <option value="{{ e.id_editora }}"{% if e.id_editora == filtro.editora %} selected{% endif %}>{{ e.nome }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Título, autor ou ISBN
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <label class="marcar">
+        <input type="checkbox" name="disponiveis" value="1"{% if filtro.disponiveis %} checked{% endif %}>
+        Só com exemplar disponível
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.editora or filtro.q or filtro.disponiveis %}
+    <a class="limpar" href="{{ url_for('listar_livros') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if livros %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_livro</th>
+                <th>titulo</th>
+                <th>isbn</th>
+                <th class="num">ano</th>
+                <th title="Chave estrangeira para editoras">id_editora</th>
+                <th>Editora</th>
+                <th>Autores</th>
+                <th class="num">Exemplares</th>
+                <th class="num">Disponíveis</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in livros %}
+            <tr>
+                <td>{{ l.id_livro }}</td>
+                <td class="quebra"><a href="{{ url_for('detalhe_livro', id_livro=l.id_livro) }}">{{ l.titulo }}</a></td>
+                <td>{{ l.isbn }}</td>
+                <td class="num">{{ l.ano }}</td>
+                <td>{{ l.id_editora }}</td>
+                <td>{{ l.editora }}</td>
+                <td class="quebra">{{ l.autores }}</td>
+                <td class="num">{{ l.exemplares }}</td>
+                <td class="num">{{ l.disponiveis }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ livros|length }} de {{ total }} livros.</p>
+{% else %}
+<p class="vazio">Nenhum livro encontrado com esses filtros. <a href="{{ url_for('listar_livros') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}

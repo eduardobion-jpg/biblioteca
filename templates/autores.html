@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% set secao = "autores" %}
+{% block titulo %}Autores{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Autores</h1>
+    <p class="sub">Tabela autores com todas as colunas e o número de livros de cada autor.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_autores') }}">
+    <label>Nome ou nacionalidade
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_autores') }}">Limpar filtro</a>
+    {% endif %}
+</form>
+
+{% if autores %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_autor</th>
+                <th>nome</th>
+                <th>nacionalidade</th>
+                <th class="num">Livros</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in autores %}
+            <tr>
+                <td>{{ a.id_autor }}</td>
+                <td><a href="{{ url_for('detalhe_autor', id_autor=a.id_autor) }}">{{ a.nome }}</a></td>
+                <td>{{ a.nacionalidade }}</td>
+                <td class="num">{{ a.livros }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ autores|length }} de {{ total }} autores.</p>
+{% else %}
+<p class="vazio">Nenhum autor encontrado com esse filtro. <a href="{{ url_for('listar_autores') }}">Limpar filtro</a></p>
+{% endif %}
+{% endblock %}

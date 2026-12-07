@@ -1,0 +1,53 @@
+{# Componentes reutilizados. Uso:  {% import "macros.html" as m %}  ...  {{ m.estado(e.andamento) }} #}
+
+{# Andamento do emprestimo ou situacao do exemplar, com o marcador de cor #}
+{% macro estado(valor) -%}
+<span class="etiqueta" data-estado="{{ valor }}">{{ valor|rotulo }}</span>
+{%- endmacro %}
+
+{# Legenda dos andamentos, com a contagem de cada um; cada item leva a lista filtrada #}
+{% macro legenda_andamento(contagem, lista, leitor=None) -%}
+<p class="legenda">
+    {% for a in lista %}
+    <a class="etiqueta" data-estado="{{ a }}" href="{{ url_for('listar_emprestimos', andamento=a, leitor=leitor) }}">{{ a|rotulo }} <strong>{{ contagem.get(a, 0) }}</strong></a>
+    {% endfor %}
+</p>
+{%- endmacro %}
+
+{# Legenda dos trechos de cada barra #}
+{% macro legenda_barra() -%}
+<p class="legenda">
+    <span class="amostra-item"><i class="amostra decorrido"></i> Prazo decorrido</span>
+    <span class="amostra-item"><i class="amostra restante"></i> Prazo restante</span>
+    <span class="amostra-item"><i class="amostra atraso"></i> Atraso</span>
+</p>
+{%- endmacro %}
+
+{# Datas das segundas-feiras sobre o eixo, e a marca de hoje #}
+{% macro escala(eixo) -%}
+<div class="escala" aria-hidden="true">
+    {% for mk in eixo.marcas %}
+    <span style="left: {{ mk.pos }}%">{{ mk.rotulo }}</span>
+    {% endfor %}
+    <span class="hoje" style="left: {{ eixo.hoje }}%">hoje</span>
+</div>
+{%- endmacro %}
+
+{# Barra de um emprestimo em aberto sobre o eixo comum de datas #}
+{% macro trilho(e, eixo) -%}
+<a class="trilho" href="{{ url_for('detalhe_emprestimo', id_emprestimo=e.id_emprestimo) }}"
+   title="{{ e.titulo }}: emprestado em {{ e.data_emprestimo }}, previsto para {{ e.data_prevista }}"
+   aria-label="{{ e.titulo }}, {{ e.leitor }}, {{ e.andamento|rotulo }}">
+    {% for mk in eixo.marcas %}
+    <span class="divisoria" style="left: {{ mk.pos }}%"></span>
+    {% endfor %}
+    <span class="hoje-linha" style="left: {{ eixo.hoje }}%"></span>
+    <span class="parte decorrido" style="left: {{ e.decorrido.esq }}%; width: {{ e.decorrido.larg }}%"></span>
+    {% if e.restante %}
+    <span class="parte restante" style="left: {{ e.restante.esq }}%; width: {{ e.restante.larg }}%"></span>
+    {% endif %}
+    {% if e.trecho_atraso %}
+    <span class="parte atraso" style="left: {{ e.trecho_atraso.esq }}%; width: {{ e.trecho_atraso.larg }}%"></span>
+    {% endif %}
+</a>
+{%- endmacro %}

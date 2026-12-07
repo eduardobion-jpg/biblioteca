@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "leitores" %}
+{% block titulo %}{{ leitor.nome }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ leitor.nome }}</h1>
+    <p class="sub">Leitor desde {{ leitor.data_cadastro }}. {{ historico|length }} {{ 'empréstimo' if historico|length == 1 else 'empréstimos' }} no total.</p>
+</header>
+
+{{ m.legenda_andamento(contagem, ['no_prazo', 'atrasado', 'devolvido'], leitor.id_leitor) }}
+
+<section class="bloco">
+    <h2>Dados do leitor</h2>
+    <dl class="ficha">
+        <dt>id_leitor</dt><dd>{{ leitor.id_leitor }}</dd>
+        <dt>nome</dt><dd>{{ leitor.nome }}</dd>
+        <dt>email</dt><dd>{{ leitor.email }}</dd>
+        <dt>data_cadastro</dt><dd>{{ leitor.data_cadastro }}</dd>
+    </dl>
+</section>
+
+<section class="bloco">
+    <h2>Histórico de empréstimos</h2>
+    {% if historico %}
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>id_emprestimo</th><th>Título</th><th>codigo_barras</th><th>data_emprestimo</th>
+                    <th>data_prevista</th><th>data_devolucao</th><th>Andamento</th><th class="num">Dias de atraso</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in historico %}
+                <tr>
+                    <td><a href="{{ url_for('detalhe_emprestimo', id_emprestimo=e.id_emprestimo) }}">{{ e.id_emprestimo }}</a></td>
+                    <td class="quebra"><a href="{{ url_for('detalhe_livro', id_livro=e.id_livro) }}">{{ e.titulo }}</a></td>
+                    <td>{{ e.codigo_barras }}</td>
+                    <td>{{ e.data_emprestimo }}</td>
+                    <td>{{ e.data_prevista }}</td>
+                    <td>{{ e.data_devolucao or '—' }}</td>
+                    <td>{{ m.estado(e.andamento) }}</td>
+                    <td class="num">{{ e.dias_atraso or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="vazio">Este leitor ainda não fez empréstimos.</p>
+    {% endif %}
+</section>
+
+<a class="voltar" href="{{ url_for('listar_leitores') }}">Voltar para a lista de leitores</a>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "emprestimos" %}
+{% block titulo %}Empréstimos{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Empréstimos</h1>
+    <p class="sub">Tabela emprestimos com todas as colunas. Título e leitor vêm das tabelas relacionadas; o andamento é calculado com a data de hoje.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_emprestimos') }}">
+    <label>Andamento
+        <select name="andamento">
+            <option value="">Todos</option>
+            {% for a in andamentos %}
+            <option value="{{ a }}"{% if a == filtro.andamento %} selected{% endif %}>{{ a|rotulo }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Leitor
+        <select name="leitor">
+            <option value="0">Todos</option>
+            {% for r in leitores %}
+            <option value="{{ r.id_leitor }}"{% if r.id_leitor == filtro.leitor %} selected{% endif %}>{{ r.nome }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Título
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.andamento or filtro.leitor or filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_emprestimos') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if emprestimos %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_emprestimo</th>
+                <th title="Chave estrangeira para exemplares">id_exemplar</th>
+                <th>Título</th>
+                <th title="Chave estrangeira para leitores">id_leitor</th>
+                <th>Leitor</th>
+                <th>data_emprestimo</th>
+                <th>data_prevista</th>
+                <th>data_devolucao</th>
+                <th>Andamento</th>
+                <th class="num">Dias de atraso</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in emprestimos %}
+            <tr>
+                <td><a href="{{ url_for('detalhe_emprestimo', id_emprestimo=e.id_emprestimo) }}">{{ e.id_emprestimo }}</a></td>
+                <td>{{ e.id_exemplar }}</td>
+                <td class="quebra"><a href="{{ url_for('detalhe_livro', id_livro=e.id_livro) }}">{{ e.titulo }}</a></td>
+                <td>{{ e.id_leitor }}</td>
+                <td class="quebra"><a href="{{ url_for('detalhe_leitor', id_leitor=e.id_leitor) }}">{{ e.leitor }}</a></td>
+                <td>{{ e.data_emprestimo }}</td>
+                <td>{{ e.data_prevista }}</td>
+                <td>{{ e.data_devolucao or '—' }}</td>
+                <td>{{ m.estado(e.andamento) }}</td>
+                <td class="num">{{ e.dias_atraso or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ emprestimos|length }} de {{ total }} empréstimos.</p>
+{% else %}
+<p class="vazio">Nenhum empréstimo encontrado com esses filtros. <a href="{{ url_for('listar_emprestimos') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}
